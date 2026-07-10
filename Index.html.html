@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Activity Status Report</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(135deg, #1a1f3c 0%, #2d3561 50%, #1a1f3c 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      color: #e8eaf6;
+      text-align: center;
+      padding: 30px 16px 60px;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .page-header p {
+      font-size: 13px;
+      color: #9fa8da;
+      letter-spacing: 0.5px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 28px 32px;
+      max-width: 760px;
+      margin: 0 auto 24px;
+      text-align: center;
+    }
+
+    .sec-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #7986cb;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(121,134,203,0.25);
+      text-align: center;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9fa8da;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: #e8eaf6;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      text-align: center;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(159,168,218,0.5);
+      text-align: center;
+    }
+
+    .field select option {
+      background: #2d3561;
+      color: #e8eaf6;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: #7986cb;
+      background: rgba(255,255,255,0.11);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .col-headers {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .col-h {
+      font-size: 11px;
+      color: rgba(159,168,218,0.6);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      text-align: center;
+    }
+
+    .task-headers { grid-template-columns: 3fr 1fr 1fr 36px; }
+    .eng-headers  { grid-template-columns: 2fr 1fr 1fr 36px; }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: 3fr 1fr 1fr 36px;
+      gap: 8px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .eng-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 36px;
+      gap: 8px;
+      align-items: start;
+      margin-bottom: 10px;
+    }
+
+    .task-main { display: flex; flex-direction: column; gap: 6px; }
+
+    .task-row input,
+    .task-row select,
+    .eng-row input,
+    .eng-row select {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13px;
+      color: #e8eaf6;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .task-desc {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #c5cae9;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 52px;
+      line-height: 1.5;
+      text-align: left;
+      box-sizing: border-box;
+    }
+
+    .task-desc::placeholder { color: rgba(159,168,218,0.4); }
+    .task-desc:focus { outline: none; border-color: #7986cb; border-style: solid; background: rgba(255,255,255,0.1); }
+
+    .task-row select option,
+    .eng-row select option { background: #2d3561; }
+
+    .task-row input:focus,
+    .task-row select:focus,
+    .eng-row input:focus,
+    .eng-row select:focus { outline: none; border-color: #7986cb; }
+
+    .del-btn {
+      background: rgba(239,83,80,0.12);
+      border: 1px solid rgba(239,83,80,0.25);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      color: #ef9a9a;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .del-btn:hover { background: rgba(239,83,80,0.25); }
+
+    .add-btn {
+      width: 100%;
+      margin-top: 4px;
+      background: transparent;
+      border: 1px dashed rgba(121,134,203,0.4);
+      border-radius: 8px;
+      padding: 9px;
+      color: #9fa8da;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .add-btn:hover {
+      background: rgba(121,134,203,0.1);
+      border-color: #7986cb;
+      color: #c5cae9;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      max-width: 760px;
+      margin: 0 auto 20px;
+    }
+
+    .btn-primary {
+      background: #5c6bc0;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover { background: #7986cb; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-sec {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      color: #c5cae9;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+
+    .btn-sec:hover { background: rgba(255,255,255,0.13); }
+
+    .btn-danger {
+      background: rgba(239,83,80,0.12);
+      border: 1px solid rgba(239,83,80,0.3);
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      color: #ef9a9a;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+
+    .btn-danger:hover { background: rgba(239,83,80,0.22); }
+
+    .preview-box {
+      display: none;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(121,134,203,0.3);
+      border-radius: 12px;
+      padding: 20px 24px;
+      max-width: 760px;
+      margin: 0 auto;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: #c5cae9;
+      white-space: pre-wrap;
+      text-align: left;
+      line-height: 1.7;
+    }
+
+    .toast {
+      display: none;
+      max-width: 760px;
+      margin: 12px auto 0;
+      background: rgba(102,187,106,0.15);
+      border: 1px solid rgba(102,187,106,0.3);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: #a5d6a7;
+      text-align: center;
+    }
+
+    @media (max-width: 580px) {
+      .row2 { grid-template-columns: 1fr; }
+      .task-row, .eng-row { grid-template-columns: 1fr 1fr; }
+      .task-row input:first-child, .eng-row input:first-child { grid-column: 1 / -1; }
+      .card { padding: 20px 16px; }
+      .page-header h1 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <h1>Daily Activity Status Report</h1>
+    <p>Fill in your tasks, team availability, and blockers — then export.</p>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Report details</div>
+    <div class="row2">
+      <div class="field"><label>Date</label><input type="date" id="rpt-date"></div>
+      <div class="field"><label>Name</label><input type="text" id="rpt-name" placeholder="Your name"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Team / Project</label><input type="text" id="rpt-team" placeholder="e.g. MDE Automation"></div>
+      <div class="field"><label>Reporting to</label><input type="text" id="rpt-mgr" placeholder="Manager / Lead"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Tasks</div>
+    <div class="col-headers task-headers">
+      <span class="col-h">Activity &amp; Description</span>
+      <span class="col-h">Status</span>
+      <span class="col-h">% Done</span>
+      <span></span>
+    </div>
+    <div id="task-list"></div>
+    <button class="add-btn" onclick="addTask()">+ Add task</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Engineers available today</div>
+    <div class="col-headers eng-headers">
+      <span class="col-h">Engineer name</span>
+      <span class="col-h">Shift</span>
+      <span class="col-h">Timing</span>
+      <span></span>
+    </div>
+    <div id="eng-list"></div>
+    <button class="add-btn" onclick="addEngineer()">+ Add engineer</button>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Blockers / Challenges</div>
+    <div class="field"><textarea id="rpt-blockers" placeholder="List any blockers or dependencies holding up your work..."></textarea></div>
+
+    <div class="sec-title" style="margin-top:20px">Plan for tomorrow</div>
+    <div class="field"><textarea id="rpt-tmrw" placeholder="What are you planning to work on tomorrow?"></textarea></div>
+
+    <div class="sec-title" style="margin-top:20px">Additional notes</div>
+    <div class="field"><textarea id="rpt-notes" placeholder="Any other updates, announcements, or context..."></textarea></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" onclick="previewReport()">&#128065; Preview</button>
+    <button class="btn-sec" onclick="copyReport()">&#128203; Copy</button>
+    <button class="btn-sec" onclick="exportTxt()">&#11015; Export .txt</button>
+    <button class="btn-sec" onclick="exportHtml()">&#128196; Export .html</button>
+    <button class="btn-sec" onclick="exportXls()">&#128202; Export .xlsx</button>
+    <button class="btn-danger" onclick="clearAll()">&#8635; Clear all</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="preview-box" id="preview-box"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    let tc = 0, ec = 0;
+
+    function addTask(a='', desc='', s='In Progress', p='') {
+      const l = document.getElementById('task-list');
+      const id = ++tc;
+      const d = document.createElement('div');
+      d.className = 'task-row'; d.id = 'task-' + id;
+      d.innerHTML = `
+        <div class="task-main">
+          <input type="text" placeholder="Task name..." value="${a}">
+          <textarea class="task-desc" placeholder="Description (resizable)...">${desc}</textarea>
+        </div>
+        <select>
+          <option${s==='Completed'?' selected':''}>Completed</option>
+          <option${s==='In Progress'?' selected':''}>In Progress</option>
+          <option${s==='Planned'?' selected':''}>Planned</option>
+          <option${s==='Blocked'?' selected':''}>Blocked</option>
+        </select>
+        <input type="number" min="0" max="100" placeholder="%" value="${p}" style="text-align:center;">
+        <button class="del-btn" onclick="document.getElementById('task-${id}').remove()" title="Remove">&#10005;</button>`;
+      l.appendChild(d);
+    }
+
+    function addEngineer(n='', sh='Day', t='') {
+      const l = document.getElementById('eng-list');
+      const id = ++ec;
+      const d = document.createElement('div');
+      d.className = 'eng-row'; d.id = 'eng-' + id;
+      d.innerHTML = `
+        <input type="text" placeholder="Engineer name" value="${n}">
+        <select>
+          <option${sh==='Day'?' selected':''}>Day</option>
+          <option${sh==='Evening'?' selected':''}>Evening</option>
+          <option${sh==='Night'?' selected':''}>Night</option>
+          <option${sh==='On-call'?' selected':''}>On-call</option>
+          <option${sh==='WFH'?' selected':''}>WFH</option>
+          <option${sh==='Leave'?' selected':''}>Leave</option>
+        </select>
+        <input type="text" placeholder="08:00–17:00" value="${t}">
+        <button class="del-btn" onclick="document.getElementById('eng-${id}').remove()" title="Remove">&#10005;</button>`;
+      l.appendChild(d);
+    }
+
+    function getTasks() {
+      return Array.from(document.querySelectorAll('.task-row')).map(r => {
+        const nameInput = r.querySelector('input[type="text"]');
+        const descTA    = r.querySelector('.task-desc');
+        const pctInput  = r.querySelector('input[type="number"]');
+        return {
+          activity:    nameInput ? nameInput.value : '',
+          description: descTA   ? descTA.value    : '',
+          status:      r.querySelector('select').value,
+          pct:         pctInput ? pctInput.value  : ''
+        };
+      });
+    }
+
+    function getEngineers() {
+      return Array.from(document.querySelectorAll('.eng-row')).map(r => {
+        const ins = r.querySelectorAll('input');
+        return { name: ins[0].value, shift: r.querySelector('select').value, timing: ins[1].value };
+      });
+    }
+
+    function fmtDate(v) {
+      if (!v || v === 'N/A') return 'N/A';
+      return new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function buildReport() {
+      const date = document.getElementById('rpt-date').value || 'N/A';
+      const name = document.getElementById('rpt-name').value || 'N/A';
+      const team = document.getElementById('rpt-team').value || 'N/A';
+      const mgr  = document.getElementById('rpt-mgr').value  || 'N/A';
+      const blockers = document.getElementById('rpt-blockers').value || 'None';
+      const tmrw     = document.getElementById('rpt-tmrw').value     || 'N/A';
+      const notes    = document.getElementById('rpt-notes').value    || 'N/A';
+      const tasks = getTasks();
+      const engs  = getEngineers();
+
+      const taskLines = tasks.length
+        ? tasks.map((t,i) => `  ${i+1}. ${t.activity||'(untitled)'}${t.description?' — '+t.description:''}\n      Status: ${t.status}${t.pct?' | '+t.pct+'% done':''}`).join('\n')
+        : '  No tasks entered.';
+
+      const engLines = engs.length
+        ? engs.map((e,i) => `  ${i+1}. ${e.name||'(unnamed)'} | ${e.shift}${e.timing?' | '+e.timing:''}`).join('\n')
+        : '  No engineers listed.';
+
+      return `DAILY ACTIVITY STATUS REPORT
+${'='.repeat(44)}
+Date       : ${fmtDate(date)}
+Name       : ${name}
+Team       : ${team}
+Report to  : ${mgr}
+
+TASKS COMPLETED / IN PROGRESS
+${'-'.repeat(44)}
+${taskLines}
+
+ENGINEERS AVAILABLE TODAY
+${'-'.repeat(44)}
+${engLines}
+
+BLOCKERS / CHALLENGES
+${'-'.repeat(44)}
+${blockers}
+
+PLAN FOR TOMORROW
+${'-'.repeat(44)}
+${tmrw}
+
+ADDITIONAL NOTES
+${'-'.repeat(44)}
+${notes}
+${'='.repeat(44)}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2500);
+    }
+
+    function previewReport() {
+      const b = document.getElementById('preview-box');
+      b.style.display = 'block';
+      b.textContent = buildReport();
+      b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function copyReport() {
+      navigator.clipboard.writeText(buildReport()).then(() => showToast('Copied to clipboard!'));
+    }
+
+    function exportTxt() {
+      const blob = new Blob([buildReport()], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `DASR_${document.getElementById('rpt-date').value || 'report'}.txt`;
+      a.click();
+      showToast('Exported as .txt');
+    }
+
+    function exportHtml() {
+      const rpt  = buildReport();
+      const date = document.getElementById('rpt-date').value || 'N/A';
+      const name = document.getElementById('rpt-name').value || 'N/A';
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
+<title>DASR - ${fmtDate(date)}</title>
+<style>
+  body{font-family:Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#222;line-height:1.6;text-align:center}
+  h1{font-size:20px;border-bottom:2px solid #333;padding-bottom:8px}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0;font-size:14px;text-align:center}
+  h2{font-size:15px;margin-top:24px;color:#444;border-bottom:1px solid #ddd;padding-bottom:4px}
+  pre{background:#f5f5f5;padding:12px;border-radius:6px;font-size:13px;white-space:pre-wrap;text-align:left}
+  .footer{font-size:11px;color:#aaa;margin-top:32px}
+</style></head><body>
+<h1>Daily Activity Status Report</h1>
+<div class="meta">
+  <div><strong>Date:</strong> ${fmtDate(date)}</div>
+  <div><strong>Name:</strong> ${name}</div>
+  <div><strong>Team:</strong> ${document.getElementById('rpt-team').value||'N/A'}</div>
+  <div><strong>Report to:</strong> ${document.getElementById('rpt-mgr').value||'N/A'}</div>
+</div>
+<pre>${rpt}</pre>
+<div class="footer">Generated on ${new Date().toLocaleString('en-IN')}</div>
+</body></html>`;
+      const blob = new Blob([html], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `DASR_${date}.html`; a.click();
+      showToast('Exported as .html');
+    }
+
+    function exportXls() {
+      const date     = document.getElementById('rpt-date').value || 'N/A';
+      const name     = document.getElementById('rpt-name').value || 'N/A';
+      const team     = document.getElementById('rpt-team').value || 'N/A';
+      const mgr      = document.getElementById('rpt-mgr').value  || 'N/A';
+      const blockers = document.getElementById('rpt-blockers').value || 'None';
+      const tmrw     = document.getElementById('rpt-tmrw').value     || 'N/A';
+      const notes    = document.getElementById('rpt-notes').value    || 'N/A';
+      const tasks    = getTasks();
+      const engs     = getEngineers();
+
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: Report Summary
+      const summaryData = [
+        ['DAILY ACTIVITY STATUS REPORT'],
+        [],
+        ['Date',       fmtDate(date)],
+        ['Name',       name],
+        ['Team',       team],
+        ['Report To',  mgr],
+        [],
+        ['Blockers / Challenges', blockers],
+        ['Plan for Tomorrow',     tmrw],
+        ['Additional Notes',      notes],
+      ];
+      const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+      ws1['!cols'] = [{wch:28},{wch:50}];
+      XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+
+      // Sheet 2: Tasks
+      const taskHeader = [['#','Activity','Description','Status','% Done']];
+      const taskRows   = tasks.length
+        ? tasks.map((t,i) => [i+1, t.activity||'', t.description||'', t.status, t.pct||''])
+        : [['-','No tasks entered','','','']];
+      const ws2 = XLSX.utils.aoa_to_sheet([...taskHeader, ...taskRows]);
+      ws2['!cols'] = [{wch:4},{wch:28},{wch:40},{wch:14},{wch:8}];
+      XLSX.utils.book_append_sheet(wb, ws2, 'Tasks');
+
+      // Sheet 3: Engineers
+      const engHeader = [['#','Engineer Name','Shift','Timing']];
+      const engRows   = engs.length
+        ? engs.map((e,i) => [i+1, e.name||'', e.shift, e.timing||''])
+        : [['-','No engineers listed','','']];
+      const ws3 = XLSX.utils.aoa_to_sheet([...engHeader, ...engRows]);
+      ws3['!cols'] = [{wch:4},{wch:28},{wch:12},{wch:16}];
+      XLSX.utils.book_append_sheet(wb, ws3, 'Engineers');
+
+      XLSX.writeFile(wb, `DASR_${date}.xlsx`);
+      showToast('Exported as .xlsx');
+    }
+
+    function clearAll() {
+      ['rpt-date','rpt-name','rpt-team','rpt-mgr','rpt-blockers','rpt-tmrw','rpt-notes']
+        .forEach(id => document.getElementById(id).value = '');
+      document.getElementById('task-list').innerHTML = '';
+      document.getElementById('eng-list').innerHTML = '';
+      document.getElementById('preview-box').style.display = 'none';
+      tc = 0; ec = 0;
+      addTask(); addEngineer('', 'Day', '08:00–17:00');
+    }
+
+    document.getElementById('rpt-date').value = new Date().toISOString().split('T')[0];
+    addTask();
+    addEngineer('', 'Day', '08:00–17:00');
+  </script>
+
+</body>
+</html>
